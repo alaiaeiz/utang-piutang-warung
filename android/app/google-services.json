@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "1037289795583",
+    "firebase_url": "https://utang-piutang-warung-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "utang-piutang-warung",
+    "storage_bucket": "utang-piutang-warung.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1037289795583:android:cddaf55b340dab0369c1ca",
+        "android_client_info": {
+          "package_name": "com.kelompok3a.utang_warung"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAYBPCcMfWtOH_A1U9jtZT1Zoue2Q_BqqM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
