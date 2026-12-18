@@ -58,7 +58,7 @@ class CustomerListView extends GetView<CustomerController> {
         }
         return ListView.separated(
           itemCount: controller.customers.length,
-          separatorBuilder: (_, _) => const Divider(height: 1),
+          separatorBuilder: (_, __) => const Divider(height: 1),
           itemBuilder: (_, i) {
             final c = controller.customers[i];
             return ListTile(
@@ -67,7 +67,7 @@ class CustomerListView extends GetView<CustomerController> {
               ),
               title: Text(c.name),
               subtitle: Text(c.phone.isEmpty ? 'Tanpa nomor HP' : c.phone),
-              onTap: () => Get.toNamed(AppRoutes.CUSTOMER_FORM, arguments: c),
+              onTap: () => Get.toNamed(AppRoutes.CUSTOMER_DETAIL, arguments: c),
               trailing: IconButton(
                 icon: const Icon(Icons.delete_outline),
                 tooltip: 'Hapus',
