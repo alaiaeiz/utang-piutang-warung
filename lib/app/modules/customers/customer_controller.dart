@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../data/local/customer_data.dart';
 import '../../data/models/customer.dart';
+import '../debts/debt_controller.dart';
 
 class CustomerController extends GetxController {
   final CustomerRepository _repo = Get.find<CustomerRepository>();
@@ -70,11 +71,11 @@ class CustomerController extends GetxController {
     }
   }
 
-  /// TODO (setelah modul utang jadi): tolak jika pelanggan masih punya sisa utang.
-  bool canDelete(Customer customer) => true;
-
   Future<void> delete(Customer customer) async {
-    if (!canDelete(customer)) {
+    // Pelanggan yang masih punya sisa utang tidak boleh dihapus.
+    final debtCtrl = Get.find<DebtController>();
+    await debtCtrl.load();
+    if (debtCtrl.hasOutstanding(customer.id)) {
       _error('Pelanggan masih punya utang, tidak bisa dihapus.');
       return;
     }
