@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../auth/auth_controller.dart';
+import '../../routes/app_routes.dart';
 
 class DashboardView extends GetView<AuthController> {
   const DashboardView({super.key});
@@ -19,8 +20,11 @@ class DashboardView extends GetView<AuthController> {
           ),
         ],
       ),
-      body: const Center(
-        child: Text('Login berhasil. Dashboard akan dibangun di milestone berikutnya.'),
+      body: Center(
+        child: FilledButton(
+          onPressed: () => Get.toNamed(AppRoutes.CUSTOMERS),
+          child: const Text('Pelanggan'),
+        ),
       ),
     );
   }
