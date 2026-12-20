@@ -18,11 +18,11 @@ class DebtCalculator {
   int totalReceivable(List<Debt> debts, List<Payment> payments) =>
       debts.fold(0, (sum, d) => sum + remaining(d, payments));
 
-  /// Jatuh Tempo berlaku mulai sehari SETELAH tanggal jatuh tempo.
+  /// Jatuh Tempo berlaku mulai TEPAT pada tanggal jatuh tempo.
   DebtStatus status(Debt debt, List<Payment> payments, {DateTime? now}) {
     if (remaining(debt, payments) == 0) return DebtStatus.lunas;
     final today = _dateOnly(now ?? DateTime.now());
-    return today.isAfter(_dateOnly(debt.dueDate))
+    return !today.isBefore(_dateOnly(debt.dueDate))
         ? DebtStatus.jatuhTempo
         : DebtStatus.belumLunas;
   }

@@ -32,7 +32,7 @@ abstract class AppPages {
     GetPage(
       name: AppRoutes.DASHBOARD,
       page: () => const DashboardView(),
-      binding: AuthBinding(),
+      binding: DashboardBinding(),
     ),
     GetPage(
       name: AppRoutes.CUSTOMERS,
@@ -65,4 +65,12 @@ abstract class AppPages {
       binding: CustomerBinding(),
     ),
   ];
+}
+
+class DashboardBinding extends Bindings {
+  @override
+  void dependencies() {
+    AuthBinding().dependencies();
+    CustomerBinding().dependencies();
+  }
 }

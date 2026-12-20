@@ -94,7 +94,7 @@ class PaymentController extends GetxController {
       await _repo.delete(payment.id);
       await _debtCtrl.load();
       Get.snackbar('Berhasil', 'Cicilan dihapus.',
-          snackPosition: SnackPosition.BOTTOM);
+          snackPosition: SnackPosition.TOP);
     } catch (_) {
       _error('Gagal menghapus cicilan.');
     }
@@ -102,7 +102,7 @@ class PaymentController extends GetxController {
 
   void _error(String message) {
     Get.snackbar('Terjadi kesalahan', message,
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.shade100);
   }
 }

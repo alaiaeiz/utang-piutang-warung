@@ -14,14 +14,18 @@ class RegisterView extends GetView<AuthController> {
     final formKey = GlobalKey<FormState>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Daftar')),
+      appBar: AppBar(backgroundColor: const Color(0xFFFAF7F2), title: const Text('Daftar')),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
         child: Form(
           key: formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              const Text('Buat akun', style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Color(0xFF21745B))),
+              const SizedBox(height: 6),
+              const Text('Daftar untuk mulai mencatat kasbon pelanggan.', style: TextStyle(color: Color(0xFF858A84))),
+              const SizedBox(height: 26),
               TextFormField(
                 controller: emailController,
                 keyboardType: TextInputType.emailAddress,

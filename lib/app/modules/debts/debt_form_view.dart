@@ -94,7 +94,7 @@ class _DebtFormViewState extends State<DebtFormView> {
     if (ok) {
       Get.back();
       Get.snackbar('Berhasil', e == null ? 'Utang dicatat.' : 'Utang diubah.',
-          snackPosition: SnackPosition.BOTTOM);
+          snackPosition: SnackPosition.TOP);
     }
   }
 

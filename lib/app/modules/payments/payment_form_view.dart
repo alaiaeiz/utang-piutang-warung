@@ -85,7 +85,7 @@ class _PaymentFormViewState extends State<PaymentFormView> {
       Get.back();
       Get.snackbar(
           'Berhasil', e == null ? 'Cicilan dicatat.' : 'Cicilan diubah.',
-          snackPosition: SnackPosition.BOTTOM);
+          snackPosition: SnackPosition.TOP);
     }
   }
 

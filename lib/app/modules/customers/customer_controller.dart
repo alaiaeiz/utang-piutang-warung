@@ -22,8 +22,7 @@ class CustomerController extends GetxController {
     isLoading.value = true;
     try {
       final list = await _repo.getAll();
-      list.sort(
-          (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      list.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
       customers.assignAll(list);
     } catch (_) {
       _error('Gagal memuat data pelanggan.');
@@ -43,23 +42,27 @@ class CustomerController extends GetxController {
     try {
       final now = DateTime.now();
       if (existing == null) {
-        await _repo.add(Customer(
-          id: now.microsecondsSinceEpoch.toString(),
-          name: name.trim(),
-          phone: phone.trim(),
-          address: address.trim(),
-          createdAt: now,
-          updatedAt: now,
-        ));
+        await _repo.add(
+          Customer(
+            id: now.microsecondsSinceEpoch.toString(),
+            name: name.trim(),
+            phone: phone.trim(),
+            address: address.trim(),
+            createdAt: now,
+            updatedAt: now,
+          ),
+        );
       } else {
-        await _repo.update(Customer(
-          id: existing.id,
-          name: name.trim(),
-          phone: phone.trim(),
-          address: address.trim(),
-          createdAt: existing.createdAt,
-          updatedAt: now,
-        ));
+        await _repo.update(
+          Customer(
+            id: existing.id,
+            name: name.trim(),
+            phone: phone.trim(),
+            address: address.trim(),
+            createdAt: existing.createdAt,
+            updatedAt: now,
+          ),
+        );
       }
       await load();
       return true;
@@ -82,16 +85,22 @@ class CustomerController extends GetxController {
     try {
       await _repo.delete(customer.id);
       await load();
-      Get.snackbar('Berhasil', '${customer.name} dihapus.',
-          snackPosition: SnackPosition.BOTTOM);
+      Get.snackbar(
+        'Berhasil',
+        '${customer.name} dihapus.',
+        snackPosition: SnackPosition.TOP,
+      );
     } catch (_) {
       _error('Gagal menghapus pelanggan.');
     }
   }
 
   void _error(String message) {
-    Get.snackbar('Terjadi kesalahan', message,
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red.shade100);
+    Get.snackbar(
+      'Terjadi kesalahan',
+      message,
+      snackPosition: SnackPosition.TOP,
+      backgroundColor: Colors.red.shade100,
+    );
   }
 }
