@@ -1,12 +1,8 @@
+
 import 'package:get/get.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite/sqflite.dart';
 
-/// Database SQLite lokal. Semua data disimpan di sini dulu (offline-first),
-/// lalu kolom `is_synced` menandai baris yang belum dikirim ke server.
-///
-/// Hapus dilakukan secara "soft delete" (`is_deleted = 1`) supaya
-/// penghapusan saat offline tetap bisa disinkronkan nanti.
 class LocalDbService extends GetxService {
   static const dbName = 'utang_warung.db';
   static const _version = 1;
@@ -17,15 +13,21 @@ class LocalDbService extends GetxService {
 
   late final Database db;
 
-  /// [path] boleh diisi saat test (mis. inMemoryDatabasePath).
   Future<LocalDbService> init({String? path}) async {
     final dbPath = path ?? p.join(await getDatabasesPath(), dbName);
-    db = await openDatabase(dbPath, version: _version, onCreate: _onCreate);
+
+    db = await openDatabase(
+      dbPath,
+      version: _version,
+      onCreate: _onCreate,
+    );
+
     return this;
   }
 
   Future<void> _onCreate(Database db, int version) async {
     final batch = db.batch();
+
     batch.execute('''
       CREATE TABLE $customers (
         id TEXT PRIMARY KEY,
@@ -36,7 +38,9 @@ class LocalDbService extends GetxService {
         updated_at TEXT NOT NULL,
         is_synced INTEGER NOT NULL DEFAULT 0,
         is_deleted INTEGER NOT NULL DEFAULT 0
-      )''');
+      )
+    ''');
+
     batch.execute('''
       CREATE TABLE $debts (
         id TEXT PRIMARY KEY,
@@ -49,7 +53,9 @@ class LocalDbService extends GetxService {
         updated_at TEXT NOT NULL,
         is_synced INTEGER NOT NULL DEFAULT 0,
         is_deleted INTEGER NOT NULL DEFAULT 0
-      )''');
+      )
+    ''');
+
     batch.execute('''
       CREATE TABLE $payments (
         id TEXT PRIMARY KEY,
@@ -61,62 +67,173 @@ class LocalDbService extends GetxService {
         updated_at TEXT NOT NULL,
         is_synced INTEGER NOT NULL DEFAULT 0,
         is_deleted INTEGER NOT NULL DEFAULT 0
-      )''');
-    batch.execute('CREATE INDEX idx_debts_customer ON $debts(customer_id)');
-    batch.execute('CREATE INDEX idx_debts_due ON $debts(due_date)');
-    batch.execute('CREATE INDEX idx_payments_debt ON $payments(debt_id)');
+      )
+    ''');
+
+    batch.execute(
+      'CREATE INDEX idx_debts_customer ON $debts(customer_id)',
+    );
+
+    batch.execute(
+      'CREATE INDEX idx_debts_due ON $debts(due_date)',
+    );
+
+    batch.execute(
+      'CREATE INDEX idx_payments_debt ON $payments(debt_id)',
+    );
+
     await batch.commit(noResult: true);
   }
 
-  /// Semua baris yang belum dihapus.
-  Future<List<Map<String, Object?>>> getAll(String table) =>
-      db.query(table, where: 'is_deleted = 0');
+  Future<List<Map<String, Object?>>> getAll(String table) {
+    _validateTable(table);
 
-  /// Setiap perubahan lokal ditandai belum tersinkron.
-  Future<void> insert(String table, Map<String, Object?> row) => db.insert(
-        table,
-        {...row, 'is_synced': 0, 'is_deleted': 0},
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
-
-  Future<void> update(String table, Map<String, Object?> row) => db.update(
-        table,
-        {...row, 'is_synced': 0},
-        where: 'id = ?',
-        whereArgs: [row['id']],
-      );
-
-  Future<void> softDelete(String table, String id) => db.update(
-        table,
-        {
-          'is_deleted': 1,
-          'is_synced': 0,
-          'updated_at': DateTime.now().toIso8601String(),
-        },
-        where: 'id = ?',
-        whereArgs: [id],
-      );
-
-  /// Untuk proses sinkronisasi: baris (termasuk yang dihapus) yang
-  /// belum terkirim ke server.
-  Future<List<Map<String, Object?>>> unsynced(String table) =>
-      db.query(table, where: 'is_synced = 0');
-
-  Future<void> markSynced(String table, List<String> ids) async {
-    if (ids.isEmpty) return;
-    final marks = List.filled(ids.length, '?').join(',');
-    await db.update(table, {'is_synced': 1},
-        where: 'id IN ($marks)', whereArgs: ids);
+    return db.query(
+      table,
+      where: 'is_deleted = 0',
+    );
   }
 
-  /// Jumlah perubahan lokal yang menunggu sinkronisasi.
+  Future<void> insert(
+    String table,
+    Map<String, Object?> row,
+  ) async {
+    _validateTable(table);
+
+    await db.insert(
+      table,
+      {
+        ...row,
+        'is_synced': 0,
+        'is_deleted': 0,
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  Future<void> update(
+    String table,
+    Map<String, Object?> row,
+  ) async {
+    _validateTable(table);
+
+    await db.update(
+      table,
+      {
+        ...row,
+        'is_synced': 0,
+      },
+      where: 'id = ?',
+      whereArgs: [row['id']],
+    );
+  }
+
+  Future<void> softDelete(
+    String table,
+    String id,
+  ) async {
+    _validateTable(table);
+
+    await db.update(
+      table,
+      {
+        'is_deleted': 1,
+        'is_synced': 0,
+        'updated_at': DateTime.now().toIso8601String(),
+      },
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  Future<List<Map<String, Object?>>> unsynced(String table) {
+    _validateTable(table);
+
+    return db.query(
+      table,
+      where: 'is_synced = 0',
+    );
+  }
+
+  Future<void> markSynced(
+    String table,
+    List<String> ids,
+  ) async {
+    _validateTable(table);
+
+    if (ids.isEmpty) return;
+
+    final marks = List.filled(ids.length, '?').join(',');
+
+    await db.update(
+      table,
+      {'is_synced': 1},
+      where: 'id IN ($marks)',
+      whereArgs: ids,
+    );
+  }
+
+  /// Memasukkan atau memperbarui data dari Firestore.
+  ///
+  /// Perubahan lokal yang belum tersinkron tidak ditimpa.
+ 
+
+Future<void> upsertFromRemote(
+  String table,
+  Map<String, Object?> row,
+) async {
+  _validateTable(table);
+
+  final id = row['id'];
+
+  if (id == null) {
+    throw ArgumentError('ID data tidak boleh kosong.');
+  }
+
+  final existing = await db.query(
+    table,
+    where: 'id = ?',
+    whereArgs: [id],
+    limit: 1,
+  );
+
+  // Jangan menimpa data lokal yang belum tersinkron.
+  if (existing.isNotEmpty &&
+      existing.first['is_synced'] == 0) {
+    return;
+  }
+
+  await db.insert(
+    table,
+    row,
+    conflictAlgorithm: ConflictAlgorithm.replace,
+  );
+}
+
+
   Future<int> pendingSyncCount() async {
     var total = 0;
-    for (final t in [customers, debts, payments]) {
-      final r = await db.rawQuery(
-          'SELECT COUNT(*) AS c FROM $t WHERE is_synced = 0');
-      total += (r.first['c'] as int?) ?? 0;
+
+    for (final table in [customers, debts, payments]) {
+      final result = await db.rawQuery(
+        'SELECT COUNT(*) AS c FROM $table WHERE is_synced = 0',
+      );
+
+      total += (result.first['c'] as int?) ?? 0;
     }
+
     return total;
+  }
+
+  void _validateTable(String table) {
+    const allowedTables = [
+      customers,
+      debts,
+      payments,
+    ];
+
+    if (!allowedTables.contains(table)) {
+      throw ArgumentError('Nama tabel tidak valid: $table');
+    }
   }
 }

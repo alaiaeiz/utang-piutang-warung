@@ -1,67 +1,148 @@
+
+import 'package:flutter/foundation.dart';
+
 import '../../services/local_db_service.dart';
+import '../../services/firestore_sync_service.dart';
+
 import '../models/customer.dart';
 import '../models/debt.dart';
 import '../models/payment.dart';
+
 import 'customer_data.dart';
 import 'debt_repository.dart';
 import 'payment_repository.dart';
 
-/// Implementasi SQLite dari kontrak repository milik modul pelanggan/utang.
-/// Controller tidak perlu diubah: cukup daftarkan kelas ini di main.dart.
+// ======================================================
+// CUSTOMER REPOSITORY
+// ======================================================
 
 class SqliteCustomerRepository implements CustomerRepository {
-  SqliteCustomerRepository(this._db);
+  SqliteCustomerRepository(this._db, this._sync);
+
   final LocalDbService _db;
-  static const _t = LocalDbService.customers;
+  final FirestoreSyncService _sync;
+
+  static const _table = LocalDbService.customers;
 
   @override
-  Future<List<Customer>> getAll() async =>
-      (await _db.getAll(_t)).map(Customer.fromMap).toList();
+  Future<List<Customer>> getAll() async {
+    final data = await _db.getAll(_table);
+    return data.map(Customer.fromMap).toList();
+  }
 
   @override
-  Future<void> add(Customer customer) => _db.insert(_t, customer.toMap());
+  Future<void> add(Customer customer) async {
+    await _db.insert(_table, customer.toMap());
+    await _syncData();
+  }
 
   @override
-  Future<void> update(Customer customer) => _db.update(_t, customer.toMap());
+  Future<void> update(Customer customer) async {
+    await _db.update(_table, customer.toMap());
+    await _syncData();
+  }
 
   @override
-  Future<void> delete(String id) => _db.softDelete(_t, id);
+  Future<void> delete(String id) async {
+    await _db.softDelete(_table, id);
+    await _syncData();
+  }
+
+  Future<void> _syncData() async {
+    try {
+      await _sync.sync();
+    } catch (e) {
+      debugPrint('Customer sync error: $e');
+    }
+  }
 }
+
+// ======================================================
+// DEBT REPOSITORY
+// ======================================================
 
 class SqliteDebtRepository implements DebtRepository {
-  SqliteDebtRepository(this._db);
+  SqliteDebtRepository(this._db, this._sync);
+
   final LocalDbService _db;
-  static const _t = LocalDbService.debts;
+  final FirestoreSyncService _sync;
+
+  static const _table = LocalDbService.debts;
 
   @override
-  Future<List<Debt>> getAll() async =>
-      (await _db.getAll(_t)).map(Debt.fromMap).toList();
+  Future<List<Debt>> getAll() async {
+    final data = await _db.getAll(_table);
+    return data.map(Debt.fromMap).toList();
+  }
 
   @override
-  Future<void> add(Debt debt) => _db.insert(_t, debt.toMap());
+  Future<void> add(Debt debt) async {
+    await _db.insert(_table, debt.toMap());
+    await _syncData();
+  }
 
   @override
-  Future<void> update(Debt debt) => _db.update(_t, debt.toMap());
+  Future<void> update(Debt debt) async {
+    await _db.update(_table, debt.toMap());
+    await _syncData();
+  }
 
   @override
-  Future<void> delete(String id) => _db.softDelete(_t, id);
+  Future<void> delete(String id) async {
+    await _db.softDelete(_table, id);
+    await _syncData();
+  }
+
+  Future<void> _syncData() async {
+    try {
+      await _sync.sync();
+    } catch (e) {
+      debugPrint('Debt sync error: $e');
+    }
+  }
 }
 
+// ======================================================
+// PAYMENT REPOSITORY
+// ======================================================
+
 class SqlitePaymentRepository implements PaymentRepository {
-  SqlitePaymentRepository(this._db);
+  SqlitePaymentRepository(this._db, this._sync);
+
   final LocalDbService _db;
-  static const _t = LocalDbService.payments;
+  final FirestoreSyncService _sync;
+
+  static const _table = LocalDbService.payments;
 
   @override
-  Future<List<Payment>> getAll() async =>
-      (await _db.getAll(_t)).map(Payment.fromMap).toList();
+  Future<List<Payment>> getAll() async {
+    final data = await _db.getAll(_table);
+    return data.map(Payment.fromMap).toList();
+  }
 
   @override
-  Future<void> add(Payment payment) => _db.insert(_t, payment.toMap());
+  Future<void> add(Payment payment) async {
+    await _db.insert(_table, payment.toMap());
+    await _syncData();
+  }
 
   @override
-  Future<void> update(Payment payment) => _db.update(_t, payment.toMap());
+  Future<void> update(Payment payment) async {
+    await _db.update(_table, payment.toMap());
+    await _syncData();
+  }
 
   @override
-  Future<void> delete(String id) => _db.softDelete(_t, id);
+  Future<void> delete(String id) async {
+    await _db.softDelete(_table, id);
+    await _syncData();
+  }
+
+  Future<void> _syncData() async {
+    try {
+      await _sync.sync();
+    } catch (e) {
+      debugPrint('Payment sync error: $e');
+    }
+  }
 }
