@@ -11,19 +11,45 @@ class LocalDbService extends GetxService {
   static const debts = 'debts';
   static const payments = 'payments';
 
-  late final Database db;
+  Database? _database;
 
-  Future<LocalDbService> init({String? path}) async {
-    final dbPath = path ?? p.join(await getDatabasesPath(), dbName);
+Database get db {
+  final database = _database;
 
-    db = await openDatabase(
-      dbPath,
-      version: _version,
-      onCreate: _onCreate,
-    );
-
-    return this;
+  if (database == null) {
+    throw StateError('Database belum diinisialisasi.');
   }
+
+  return database;
+}
+
+Future<void> switchUser(String? uid, {String? path}) async {
+  // Tutup koneksi database sebelumnya, tetapi jangan hapus filenya.
+  if (_database != null) {
+    await _database!.close();
+    _database = null;
+  }
+
+  // null berarti tidak ada pengguna yang sedang login.
+  if (uid == null) return;
+
+  final safeUid = uid.replaceAll(
+    RegExp(r'[^a-zA-Z0-9_-]'),
+    '_',
+  );
+
+  final dbPath = path ??
+      p.join(
+        await getDatabasesPath(),
+        'utang_warung_$safeUid.db',
+      );
+
+  _database = await openDatabase(
+    dbPath,
+    version: _version,
+    onCreate: _onCreate,
+  );
+}
 
   Future<void> _onCreate(Database db, int version) async {
     final batch = db.batch();

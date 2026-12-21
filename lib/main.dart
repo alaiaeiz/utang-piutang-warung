@@ -66,37 +66,33 @@ Future<void> main() async {
 
 
 Future<void> initLocalServices() async {
-  // 1. Inisialisasi SQLite.
-  final db = await Get.putAsync(
-    () => LocalDbService().init(),
+  // Daftarkan service SQLite tanpa membuka database.
+  final db = Get.put(
+    LocalDbService(),
     permanent: true,
   );
 
-  // 2. Inisialisasi Firestore Sync.
+  // Firestore Sync menggunakan instance LocalDbService yang sama.
   final sync = Get.put(
     FirestoreSyncService(db),
     permanent: true,
   );
 
-  // 3. Inisialisasi Customer Repository.
   Get.put<CustomerRepository>(
     SqliteCustomerRepository(db, sync),
     permanent: true,
   );
 
-  // 4. Inisialisasi Debt Repository.
   Get.put<DebtRepository>(
     SqliteDebtRepository(db, sync),
     permanent: true,
   );
 
-  // 5. Inisialisasi Payment Repository.
   Get.put<PaymentRepository>(
     SqlitePaymentRepository(db, sync),
     permanent: true,
   );
 
-  // 6. Inisialisasi notifikasi.
   await Get.putAsync(
     () => NotificationService().init(),
     permanent: true,
