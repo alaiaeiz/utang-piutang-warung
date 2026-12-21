@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../utils/formatters.dart';
 import 'history_controller.dart';
 import 'history_entry.dart';
+import 'notification_history_view.dart';
 
 class HistoryView extends GetView<HistoryController> {
   const HistoryView({super.key});
@@ -11,7 +12,16 @@ class HistoryView extends GetView<HistoryController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Riwayat Transaksi')),
+      appBar: AppBar(
+        title: const Text('Riwayat Transaksi'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.notifications_outlined),
+            tooltip: 'Riwayat notifikasi',
+            onPressed: () => Get.to(() => const NotificationHistoryView()),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Padding(

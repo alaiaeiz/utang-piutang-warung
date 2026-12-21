@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:get/get.dart';
+import 'package:sqflite/sqflite.dart';
 import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -9,6 +10,7 @@ import '../data/models/debt.dart';
 import '../data/models/payment.dart';
 import '../utils/formatters.dart';
 import 'debt_calculator.dart';
+import 'local_db_service.dart';
 
 /// Satu pengingat yang akan dijadwalkan.
 class DueReminder {
@@ -85,7 +87,8 @@ class NotificationService extends GetxService {
       now: DateTime.now(),
     );
     try {
-      await _plugin.cancelAll();
+      // Hanya jadwal; notifikasi yang sudah tampil tetap ada.
+      await _plugin.cancelAllPendingNotifications();
       for (final r in reminders) {
         await _plugin.zonedSchedule(
           r.id,
@@ -101,6 +104,55 @@ class NotificationService extends GetxService {
       debugPrint('Gagal menjadwalkan notifikasi: $e');
       return 0;
     }
+  }
+
+  static const _logTable = 'notification_logs';
+  Database get _db => Get.find<LocalDbService>().db;
+
+  Future<void> _ensureLog() => _db.execute(
+      'CREATE TABLE IF NOT EXISTS $_logTable ('
+      'id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, '
+      'body TEXT NOT NULL, created_at TEXT NOT NULL)');
+
+  /// Tampilkan notifikasi sekarang dan catat ke riwayat.
+  Future<void> notify(int id, String title, String body) async {
+    try {
+      await _ensureLog();
+      await _db.insert(_logTable, {
+        'title': title,
+        'body': body,
+        'created_at': DateTime.now().toIso8601String(),
+      });
+    } catch (e) {
+      debugPrint('Gagal mencatat riwayat notifikasi: $e');
+    }
+    if (_ready) await _plugin.show(id, title, body, _details);
+  }
+
+  /// Dipanggil setelah utang disimpan: jika sudah atau hari ini jatuh tempo
+  /// dan belum lunas, beri tahu langsung.
+  Future<void> notifyIfDue(Debt d, String customerName, int remaining) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final due = DateTime(d.dueDate.year, d.dueDate.month, d.dueDate.day);
+    if (remaining <= 0 || due.isAfter(today)) return;
+    final late = due.isBefore(today);
+    await notify(
+      d.id.hashCode & 0x7fffffff,
+      late ? 'Utang melewati jatuh tempo' : 'Jatuh tempo hari ini',
+      'Utang $customerName sisa ${rupiah(remaining)} '
+      '${late ? 'sudah melewati jatuh tempo.' : 'jatuh tempo hari ini.'}',
+    );
+  }
+
+  Future<List<Map<String, Object?>>> history() async {
+    await _ensureLog();
+    return _db.query(_logTable, orderBy: 'id DESC');
+  }
+
+  Future<void> clearHistory() async {
+    await _ensureLog();
+    await _db.delete(_logTable);
   }
 
   /// Notifikasi langsung, untuk demo/uji coba.
