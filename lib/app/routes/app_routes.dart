@@ -11,4 +11,5 @@ abstract class AppRoutes {
   static const CUSTOMER_DETAIL = '/customer-detail';
   static const PAYMENT_FORM = '/payment-form';
   static const PAYMENT_LIST = '/payment-list';
+  static const HISTORY = '/history';
 }

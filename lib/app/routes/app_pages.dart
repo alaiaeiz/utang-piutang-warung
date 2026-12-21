@@ -13,6 +13,9 @@ import '../modules/customers/customer_detail_view.dart';
 import '../modules/debts/debt_form_view.dart';
 import '../modules/payments/payment_form_view.dart';
 import '../modules/payments/payment_list_view.dart';
+import '../bindings/dashboard_binding.dart';
+import '../bindings/history_binding.dart';
+import '../modules/history/history_view.dart';
 
 abstract class AppPages {
   AppPages._();
@@ -32,7 +35,12 @@ abstract class AppPages {
     GetPage(
       name: AppRoutes.DASHBOARD,
       page: () => const DashboardView(),
-      binding: AuthBinding(),
+      bindings: [AuthBinding(), DashboardBinding()],
+    ),
+    GetPage(
+      name: AppRoutes.HISTORY,
+      page: () => const HistoryView(),
+      binding: HistoryBinding(),
     ),
     GetPage(
       name: AppRoutes.CUSTOMERS,

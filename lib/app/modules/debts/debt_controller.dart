@@ -123,7 +123,7 @@ class DebtController extends GetxController {
       await _debtRepo.delete(debt.id);
       await load();
       Get.snackbar('Berhasil', 'Utang dihapus.',
-          snackPosition: SnackPosition.BOTTOM);
+          snackPosition: SnackPosition.TOP);
     } catch (_) {
       _error('Gagal menghapus utang.');
     }
@@ -131,7 +131,7 @@ class DebtController extends GetxController {
 
   void _error(String message) {
     Get.snackbar('Terjadi kesalahan', message,
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         backgroundColor: Colors.red.shade100);
   }
 }
