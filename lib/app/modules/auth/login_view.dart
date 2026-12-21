@@ -14,14 +14,18 @@ class LoginView extends GetView<AuthController> {
     final formKey = GlobalKey<FormState>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Masuk')),
+      appBar: AppBar(backgroundColor: const Color(0xFFFAF7F2)),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.fromLTRB(24, 100, 24, 32),
         child: Form(
           key: formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              const Text('Utang-Piutang Warung', style: TextStyle(fontSize: 27, fontWeight: FontWeight.w800, color: Color(0xFF21745B))),
+              const SizedBox(height: 6),
+              const Text('Masuk untuk mulai mencatat kasbon pelanggan.', style: TextStyle(color: Color(0xFF858A84))),
+              const SizedBox(height: 28),
               TextFormField(
                 controller: emailController,
                 keyboardType: TextInputType.emailAddress,
@@ -40,7 +44,7 @@ class LoginView extends GetView<AuthController> {
               TextFormField(
                 controller: passwordController,
                 obscureText: true,
-                decoration: const InputDecoration(labelText: 'Password'),
+                decoration: const InputDecoration(labelText: 'Kata sandi'),
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return 'Password wajib diisi';
