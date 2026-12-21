@@ -17,11 +17,6 @@ class DashboardView extends GetView<DashboardController> {
         title: const Text('Dashboard'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.notifications_active_outlined),
-            tooltip: 'Tes notifikasi',
-            onPressed: controller.testNotification,
-          ),
-          IconButton(
             icon: const Icon(Icons.logout),
             tooltip: 'Keluar',
             onPressed: () => Get.find<AuthController>().logout(),

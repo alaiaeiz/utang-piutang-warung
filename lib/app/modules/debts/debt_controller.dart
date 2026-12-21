@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../data/local/customer_data.dart';
 import '../../data/local/debt_repository.dart';
 import '../../data/local/payment_repository.dart';
 import '../../data/models/debt.dart';
 import '../../data/models/payment.dart';
 import '../../services/debt_calculator.dart';
+import '../../services/notification_service.dart';
 
 class DebtController extends GetxController {
   final DebtRepository _debtRepo = Get.find<DebtRepository>();
@@ -60,7 +62,7 @@ class DebtController extends GetxController {
     isSaving.value = true;
     try {
       final now = DateTime.now();
-      await _debtRepo.add(Debt(
+      final debt = Debt(
         id: now.microsecondsSinceEpoch.toString(),
         customerId: customerId,
         amount: amount,
@@ -69,8 +71,10 @@ class DebtController extends GetxController {
         dueDate: dueDate,
         createdAt: now,
         updatedAt: now,
-      ));
+      );
+      await _debtRepo.add(debt);
       await load();
+      await _notifyIfDue(debt);
       return true;
     } catch (_) {
       _error('Gagal menyimpan utang.');
@@ -127,6 +131,17 @@ class DebtController extends GetxController {
     } catch (_) {
       _error('Gagal menghapus utang.');
     }
+  }
+
+  Future<void> _notifyIfDue(Debt d) async {
+    try {
+      final customers = await Get.find<CustomerRepository>().getAll();
+      final name =
+          customers.firstWhereOrNull((c) => c.id == d.customerId)?.name ??
+              'Pelanggan';
+      await Get.find<NotificationService>()
+          .notifyIfDue(d, name, _calc.remaining(d, payments));
+    } catch (_) {}
   }
 
   void _error(String message) {

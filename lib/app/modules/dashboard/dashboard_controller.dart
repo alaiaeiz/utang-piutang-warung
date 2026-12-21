@@ -102,26 +102,4 @@ class DashboardController extends GetxController {
     open(AppRoutes.HISTORY);
   }
 
-  Future<void> testNotification() async {
-    if (!_notif.isReady) {
-      Get.snackbar(
-        'Notifikasi',
-        'Notifikasi tidak didukung di perangkat ini.',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-
-      return;
-    }
-
-    await _notif.requestPermission();
-
-    final s = summary.value;
-
-    await _notif.showNow(
-      'Pengingat utang',
-      s.dueSoon.isEmpty
-          ? 'Tidak ada utang yang mendekati jatuh tempo.'
-          : '${s.dueSoon.length} utang mendekati/lewat jatuh tempo.',
-    );
-  }
 }
