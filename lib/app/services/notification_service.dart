@@ -155,12 +155,6 @@ class NotificationService extends GetxService {
     await _db.delete(_logTable);
   }
 
-  /// Notifikasi langsung, untuk demo/uji coba.
-  Future<void> showNow(String title, String body) async {
-    if (!_ready) return;
-    await _plugin.show(999999, title, body, _details);
-  }
-
   /// Daftar pengingat masa depan untuk utang yang belum lunas.
   /// Dipisah agar bisa dites tanpa perangkat.
   static List<DueReminder> buildReminders({
