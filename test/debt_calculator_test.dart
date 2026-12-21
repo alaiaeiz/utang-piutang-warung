@@ -8,23 +8,23 @@ void main() {
   final t = DateTime(2026, 12, 1);
 
   Debt makeDebt(String id, int amount, {DateTime? due}) => Debt(
-        id: id,
-        customerId: 'c1',
-        amount: amount,
-        transactionDate: t,
-        dueDate: due ?? DateTime(2026, 12, 10),
-        createdAt: t,
-        updatedAt: t,
-      );
+    id: id,
+    customerId: 'c1',
+    amount: amount,
+    transactionDate: t,
+    dueDate: due ?? DateTime(2026, 12, 10),
+    createdAt: t,
+    updatedAt: t,
+  );
 
   Payment pay(String debtId, int amount, {String? id}) => Payment(
-        id: id ?? '$debtId-$amount',
-        debtId: debtId,
-        amount: amount,
-        paymentDate: t,
-        createdAt: t,
-        updatedAt: t,
-      );
+    id: id ?? '$debtId-$amount',
+    debtId: debtId,
+    amount: amount,
+    paymentDate: t,
+    createdAt: t,
+    updatedAt: t,
+  );
 
   final debt = makeDebt('d1', 50000);
 
@@ -67,30 +67,38 @@ void main() {
 
   group('status', () {
     test('lunas jika cicilan pas sama dengan nominal', () {
-      expect(calc.status(debt, [pay('d1', 20000), pay('d1', 30000)]),
-          DebtStatus.lunas);
+      expect(
+        calc.status(debt, [pay('d1', 20000), pay('d1', 30000)]),
+        DebtStatus.lunas,
+      );
     });
 
     test('lunas tetap lunas walau sudah lewat jatuh tempo', () {
       expect(
-          calc.status(debt, [pay('d1', 50000)], now: DateTime(2027, 1, 1)),
-          DebtStatus.lunas);
+        calc.status(debt, [pay('d1', 50000)], now: DateTime(2027, 1, 1)),
+        DebtStatus.lunas,
+      );
     });
 
-    test('belum lunas pada hari jatuh tempo', () {
-      expect(calc.status(debt, [], now: DateTime(2026, 12, 10, 23, 59)),
-          DebtStatus.belumLunas);
+    test('jatuh tempo pada hari jatuh tempo', () {
+      expect(
+        calc.status(debt, [], now: DateTime(2026, 12, 10, 23, 59)),
+        DebtStatus.jatuhTempo,
+      );
     });
 
     test('jatuh tempo sehari setelah tanggal jatuh tempo', () {
-      expect(calc.status(debt, [], now: DateTime(2026, 12, 11)),
-          DebtStatus.jatuhTempo);
+      expect(
+        calc.status(debt, [], now: DateTime(2026, 12, 11)),
+        DebtStatus.jatuhTempo,
+      );
     });
 
     test('cicilan sebagian setelah jatuh tempo tetap jatuh tempo', () {
       expect(
-          calc.status(debt, [pay('d1', 10000)], now: DateTime(2026, 12, 20)),
-          DebtStatus.jatuhTempo);
+        calc.status(debt, [pay('d1', 10000)], now: DateTime(2026, 12, 20)),
+        DebtStatus.jatuhTempo,
+      );
     });
   });
 
