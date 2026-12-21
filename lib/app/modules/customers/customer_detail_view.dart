@@ -4,6 +4,7 @@ import '../../data/models/customer.dart';
 import '../../data/models/debt.dart';
 import '../../routes/app_routes.dart';
 import '../../services/debt_calculator.dart';
+import '../../services/whatsapp_service.dart';
 import '../../utils/formatters.dart';
 import '../debts/debt_controller.dart';
 import 'customer_controller.dart';
@@ -54,6 +55,28 @@ class CustomerDetailView extends StatelessWidget {
     ]);
   }
 
+  Future<void> _remind(Customer x) async {
+    final ctrl = Get.find<DebtController>();
+    String? err;
+    if (WhatsAppService.number(x.phone) == null) {
+      err = 'Isi nomor HP pelanggan dengan benar (08... atau +62...).';
+    } else if (ctrl.totalRemainingOf(x.id) == 0) {
+      err = 'Tidak ada utang yang belum lunas.';
+    } else if (!await WhatsAppService.open(
+        x.phone,
+        WhatsAppService.message(
+          customer: x,
+          debts: ctrl.debtsOf(x.id),
+          payments: ctrl.payments,
+          calc: Get.find<DebtCalculator>(),
+        ))) {
+      err = 'WhatsApp tidak bisa dibuka.';
+    }
+    if (err != null) {
+      Get.snackbar('WhatsApp', err, snackPosition: SnackPosition.BOTTOM);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final customerCtrl = Get.find<CustomerController>();
@@ -68,7 +91,9 @@ class CustomerDetailView extends StatelessWidget {
         backgroundColor: _background,
         appBar: AppBar(backgroundColor: _background, foregroundColor: _ink, elevation: 0,
           title: Text(customer.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-          actions: [TextButton(onPressed: () => Get.toNamed(AppRoutes.CUSTOMER_FORM, arguments: customer),
+          actions: [IconButton(icon: const Icon(Icons.send_outlined, color: _green),
+            tooltip: 'Kirim pengingat WhatsApp', onPressed: () => _remind(customer)),
+            TextButton(onPressed: () => Get.toNamed(AppRoutes.CUSTOMER_FORM, arguments: customer),
             child: const Text('Edit', style: TextStyle(color: _green, fontWeight: FontWeight.w700))), const SizedBox(width: 8)]),
         floatingActionButton: FloatingActionButton.extended(backgroundColor: _green, foregroundColor: Colors.white,
           onPressed: () => Get.toNamed(AppRoutes.DEBT_FORM, arguments: id), icon: const Icon(Icons.add),
