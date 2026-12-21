@@ -22,9 +22,19 @@ class LoginView extends GetView<AuthController> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('Utang-Piutang Warung', style: TextStyle(fontSize: 27, fontWeight: FontWeight.w800, color: Color(0xFF21745B))),
+              const Text(
+                'Utang-Piutang Warung',
+                style: TextStyle(
+                  fontSize: 27,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF21745B),
+                ),
+              ),
               const SizedBox(height: 6),
-              const Text('Masuk untuk mulai mencatat kasbon pelanggan.', style: TextStyle(color: Color(0xFF858A84))),
+              const Text(
+                'Catat dan kelola pembayaran pelanggan.',
+                style: TextStyle(color: Color(0xFF858A84)),
+              ),
               const SizedBox(height: 28),
               TextFormField(
                 controller: emailController,
@@ -53,32 +63,36 @@ class LoginView extends GetView<AuthController> {
                 },
               ),
               const SizedBox(height: 8),
-              Obx(() => controller.errorMessage.value == null
-                  ? const SizedBox.shrink()
-                  : Text(
-                      controller.errorMessage.value!,
-                      style: const TextStyle(color: Colors.red),
-                    )),
+              Obx(
+                () => controller.errorMessage.value == null
+                    ? const SizedBox.shrink()
+                    : Text(
+                        controller.errorMessage.value!,
+                        style: const TextStyle(color: Colors.red),
+                      ),
+              ),
               const SizedBox(height: 24),
-              Obx(() => ElevatedButton(
-                    onPressed: controller.isLoading.value
-                        ? null
-                        : () {
-                            if (formKey.currentState!.validate()) {
-                              controller.login(
-                                emailController.text.trim(),
-                                passwordController.text,
-                              );
-                            }
-                          },
-                    child: controller.isLoading.value
-                        ? const SizedBox(
-                            height: 20,
-                            width: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Text('Masuk'),
-                  )),
+              Obx(
+                () => ElevatedButton(
+                  onPressed: controller.isLoading.value
+                      ? null
+                      : () {
+                          if (formKey.currentState!.validate()) {
+                            controller.login(
+                              emailController.text.trim(),
+                              passwordController.text,
+                            );
+                          }
+                        },
+                  child: controller.isLoading.value
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Masuk'),
+                ),
+              ),
               TextButton(
                 onPressed: () => Get.toNamed(AppRoutes.REGISTER),
                 child: const Text('Belum punya akun? Daftar'),
