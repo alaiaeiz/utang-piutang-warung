@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../routes/app_routes.dart';
+import '../../services/local_db_service.dart';
 
 class SplashView extends StatefulWidget {
   const SplashView({super.key});
@@ -19,16 +20,20 @@ class _SplashViewState extends State<SplashView> {
   }
 
   Future<void> _checkSession() async {
-    // jeda singkat agar logo splash sempat terlihat
-    await Future.delayed(const Duration(seconds: 1));
+  await Future.delayed(const Duration(seconds: 1));
 
-    final user = FirebaseAuth.instance.currentUser;
-    if (user != null) {
-      Get.offAllNamed(AppRoutes.DASHBOARD);
-    } else {
-      Get.offAllNamed(AppRoutes.LOGIN);
-    }
+  final user = FirebaseAuth.instance.currentUser;
+
+  if (user != null) {
+    await Get.find<LocalDbService>().switchUser(user.uid);
+
+    Get.offAllNamed(AppRoutes.DASHBOARD);
+  } else {
+    await Get.find<LocalDbService>().switchUser(null);
+
+    Get.offAllNamed(AppRoutes.LOGIN);
   }
+}
 
   @override
   Widget build(BuildContext context) {
