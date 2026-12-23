@@ -23,7 +23,6 @@ Tugas Akhir mata kuliah Pemrograman Sistem Mobile.
 | Autentikasi | Firebase Authentication (email & password) |
 | Data jarak jauh | Cloud Firestore |
 | Penyimpanan lokal | SQLite (`sqflite`) |
-| Notifikasi | `flutter_local_notifications` |
 | Format tanggal dan uang | `intl` |
 
 ## Arsitektur
